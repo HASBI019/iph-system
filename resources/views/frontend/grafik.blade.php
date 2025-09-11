@@ -1,29 +1,109 @@
 @extends('layouts.frontend')
 
-@section('title', 'Dashboard IPH')
-
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold text-center text-blue-900 mb-8">
-        📊 Dashboard Indeks Perubahan Harga (IPH)
-    </h1>
+<div class="container">
+  <h4 class="mb-4">📊 Grafik IPH Dinamis</h4>
 
-    <!-- Card untuk Dashboard -->
-    <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
-        <div class="p-4 bg-blue-50 border-b border-blue-200">
-            <h2 class="text-xl font-semibold text-blue-800">Visualisasi Data Interaktif</h2>
-           
-        </div>
-
-        <!-- Iframe Looker Studio -->
-        <div class="relative" style="padding-top: 56.25%; height: 0;">
-            <iframe 
-                src="https://lookerstudio.google.com/embed/reporting/ee040c66-d7bd-43b6-886e-01d3f74ee98e/page/Qf0pD" 
-                frameborder="0" 
-                style="border:0; position:absolute; top:0; left:0; width:100%; height:100%;" 
-                allowfullscreen>
-            </iframe>
-        </div>
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <label for="filterTahun">Tahun</label>
+      <select id="filterTahun" class="form-control">
+        @foreach($tahunTersedia as $tahun)
+          <option value="{{ $tahun }}">{{ $tahun }}</option>
+        @endforeach
+      </select>
     </div>
+    <div class="col-md-3">
+      <label for="filterJenis">Jenis Data</label>
+      <select id="filterJenis" class="form-control">
+        <option value="nilai">Nilai Fluktuasi</option>
+        <option value="perubahan">Perubahan Harga</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <canvas id="grafikChart" height="300"></canvas>
+    </div>
+  </div>
 </div>
+@endsection
+
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let grafikChart;
+
+document.getElementById('filterTahun').addEventListener('change', loadData);
+document.getElementById('filterJenis').addEventListener('change', loadData);
+
+async function loadData() {
+  const tahun = document.getElementById('filterTahun').value;
+  const jenis = document.getElementById('filterJenis').value;
+
+  try {
+    const response = await fetch(`/grafik/data?tahun=${tahun}&jenis=${jenis}`);
+    const result = await response.json();
+
+    const labels = jenis === 'bulanan' ? result.labelsBulanan : result.labelsMingguan;
+    const data = jenis === 'bulanan' ? result.dataBulanan : result.dataMingguan;
+
+    renderChart(labels, data, jenis);
+  } catch (error) {
+    console.error('Gagal ambil data grafik:', error);
+  }
+}
+
+function renderChart(labels, data, jenis) {
+  const ctx = document.getElementById('grafikChart').getContext('2d');
+
+  if (grafikChart) grafikChart.destroy();
+
+  grafikChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: jenis === 'bulanan' ? 'IPH Bulanan' : 'IPH Mingguan',
+        data: data,
+        borderColor: '#28a745',
+        backgroundColor: 'rgba(40,167,69,0.1)',
+        tension: 0.3,
+        pointRadius: 3,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: true },
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          callbacks: {
+            label: function(context) {
+              return `Nilai: ${context.parsed.y}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          display: true,
+          title: { display: true, text: 'Periode' },
+          ticks: { autoSkip: true, maxTicksLimit: 20 }
+        },
+        y: {
+          display: true,
+          title: { display: true, text: 'Nilai' },
+          beginAtZero: true
+        }
+      }
+    }
+  });
+}
+
+loadData(); // initial load
+</script>
 @endsection

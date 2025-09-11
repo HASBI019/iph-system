@@ -25,6 +25,13 @@
 @if ($data->isEmpty())
     <p class="text-gray-500 text-sm">Tidak ada data tersedia.</p>
 @else
+<div class="mb-4 flex gap-2">
+  
+    <a href="{{ route('iph-mingguan.export-flat') }}" class="bg-green-600 text-white px-4 py-2 rounded text-sm hover:bg-green-700">
+        Export Format Flat
+    </a>
+</div>
+
 <div class="overflow-x-auto border rounded shadow-sm">
     <table class="min-w-full text-sm text-left text-gray-700">
         <thead class="bg-indigo-700 text-white text-xs uppercase">

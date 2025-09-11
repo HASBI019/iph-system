@@ -39,6 +39,11 @@ class IphController extends Controller
 
     return redirect()->back()->with('success', 'Data IPH Mingguan berhasil disimpan.');
 }
+public function editMingguan($id)
+{
+    $data = IphMingguan::findOrFail($id);
+    return view('admin.edit_mingguan', compact('data'));
+}
 
 
   public function saveBulanan(Request $request)

@@ -8,56 +8,41 @@ use App\Models\IphMingguan;
 
 class GrafikController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        // Input dari form
-        $tahun = $request->input('tahun', 2025);
-        $jenis = $request->input('jenis', 'perubahan'); // default: perubahan
+        $tahunTersedia = IphBulanan::select('tahun')->distinct()->pluck('tahun')->sortDesc();
+        return view('frontend.grafik', compact('tahunTersedia'));
+    }
 
-        // Daftar bulan berurutan
+    public function getData(Request $request)
+    {
+        $tahun = $request->input('tahun', 2025);
+        $jenis = $request->input('jenis', 'perubahan');
+
         $urutanBulan = [
             'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
         ];
 
-        // Ambil daftar tahun yang tersedia
-        $tahunTersedia = IphBulanan::select('tahun')->distinct()->pluck('tahun')->sortDesc();
-
-        // Ambil dan urutkan data bulanan
         $bulanan = IphBulanan::where('tahun', $tahun)->get()->sortBy(function ($item) use ($urutanBulan) {
             return array_search($item->bulan, $urutanBulan);
         });
 
-        $labelsBulanan = $bulanan->map(function ($b) {
-            return $b->bulan . ' ' . $b->tahun;
-        })->toArray();
+        $labelsBulanan = $bulanan->map(fn($b) => $b->bulan . ' ' . $b->tahun)->values();
+        $dataBulanan = $bulanan->map(fn($b) => $jenis === 'nilai' ? ($b->nilai_fluktuasi ?? 0) : ($b->perubahan_harga ?? 0))->values();
 
-        $dataBulanan = $bulanan->map(function ($b) use ($jenis) {
-            return $jenis === 'nilai'
-                ? ($b->nilai_fluktuasi ?? 0)
-                : ($b->perubahan_harga ?? 0);
-        })->toArray();
-
-        // Ambil dan urutkan data mingguan
         $mingguan = IphMingguan::where('tahun', $tahun)->get()->sortBy(function ($item) use ($urutanBulan) {
             return array_search($item->bulan, $urutanBulan) * 10 + $item->minggu_ke;
         });
 
-        $labelsMingguan = $mingguan->map(function ($m) {
-            return 'M' . $m->minggu_ke . ' ' . $m->bulan;
-        })->toArray();
+        $labelsMingguan = $mingguan->map(fn($m) => 'M' . $m->minggu_ke . ' ' . $m->bulan)->values();
+        $dataMingguan = $mingguan->map(fn($m) => $jenis === 'nilai' ? ($m->nilai_fluktuasi ?? 0) : ($m->perubahan_harga ?? 0))->values();
 
-        $dataMingguan = $mingguan->map(function ($m) use ($jenis) {
-            return $jenis === 'nilai'
-                ? ($m->nilai_fluktuasi ?? 0)
-                : ($m->perubahan_harga ?? 0);
-        })->toArray();
-
-        // Kirim ke view
-        return view('frontend.grafik', compact(
-            'tahun', 'jenis', 'tahunTersedia',
-            'labelsBulanan', 'dataBulanan',
-            'labelsMingguan', 'dataMingguan'
-        ));
+        return response()->json([
+            'labelsBulanan' => $labelsBulanan,
+            'dataBulanan' => $dataBulanan,
+            'labelsMingguan' => $labelsMingguan,
+            'dataMingguan' => $dataMingguan,
+        ]);
     }
 }

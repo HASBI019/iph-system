@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Frontend\BerandaController;
 use App\Http\Controllers\GrafikController;
 
-
 /*
 |--------------------------------------------------------------------------
 | 🔐 Login & Logout
@@ -68,9 +67,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/delete-mingguan/{id}', [IphController::class, 'deleteMingguan'])->name('iph-mingguan.delete');
         Route::get('/delete-bulanan/{id}', [IphController::class, 'deleteBulanan'])->name('iph-bulanan.delete');
 
-        // 📤 Export Data
+        // 📤 Export Data (Normal)
         Route::get('/export-mingguan', [ExportController::class, 'mingguan'])->name('iph-mingguan.export');
         Route::get('/export-bulanan', [ExportController::class, 'bulanan'])->name('iph-bulanan.export');
+
+        // 📤 Export Data (Flat Format)
+        Route::get('/export-mingguan-flat', [ExportController::class, 'exportFlatMingguan'])->name('iph-mingguan.export-flat');
+        Route::get('/export-bulanan-flat', [ExportController::class, 'exportFlatBulanan'])->name('iph-bulanan.export-flat');
     });
 });
 
@@ -82,3 +85,6 @@ Route::middleware('auth')->group(function () {
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::get('/iph', [IphController::class, 'beranda'])->name('iph.beranda');
 Route::get('/grafik', [GrafikController::class, 'index'])->name('grafik');
+Route::get('/admin/iph/export-gabungan', [ExportController::class, 'exportGabungan'])->name('iph-gabungan.export');
+Route::get('/admin/iph/export-gabungan-flat', [ExportController::class, 'exportGabunganFlat'])->name('iph-gabungan.export-flat');
+

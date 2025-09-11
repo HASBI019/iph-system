@@ -33,10 +33,9 @@
                 <svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h11M9 21V3m12 6h-6m6 6h-6" />
                 </svg>
-                 
             </div>
             <p class="text-2xl font-bold mt-2 text-indigo-700">{{ \App\Models\IphMingguan::count() ?? 0 }}</p>
-            <a href="/admin/iph/view-mingguan" class="text-indigo-600 hover:underline text-sm mt-2 inline-block">Lihat detail</a>
+            <a href="{{ route('iph-mingguan.index') }}" class="text-indigo-600 hover:underline text-sm mt-2 inline-block">Lihat detail</a>
         </div>
 
         <div class="bg-white p-5 rounded-lg shadow border-l-4 border-blue-500">
@@ -47,7 +46,7 @@
                 </svg>
             </div>
             <p class="text-2xl font-bold mt-2 text-blue-700">{{ \App\Models\IphBulanan::count() ?? 0 }}</p>
-             <a href="/admin/iph/view-bulanan" class="text-blue-600 hover:underline text-sm mt-2 inline-block">Lihat detail</a>
+            <a href="{{ route('iph-bulanan.index') }}" class="text-blue-600 hover:underline text-sm mt-2 inline-block">Lihat detail</a>
         </div>
 
         <div class="bg-white p-5 rounded-lg shadow border-l-4 border-yellow-500">
@@ -61,22 +60,38 @@
         </div>
     </div>
 
-
     {{-- EXPORT BUTTONS --}}
-    <div class="grid grid-cols-2 gap-4">
-        <a href="/admin/iph/export-mingguan"
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+        <a href="{{ route('iph-mingguan.export') }}"
            class="flex items-center justify-center bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 transition">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v16h16V4H4zm4 8h8m-8 4h8" />
             </svg>
             Export Mingguan
         </a>
-        <a href="/admin/iph/export-bulanan"
+
+        <a href="{{ route('iph-bulanan.export') }}"
            class="flex items-center justify-center bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 transition">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v16h16V4H4zm4 8h8m-8 4h8" />
             </svg>
             Export Bulanan
+        </a>
+
+        <a href="{{ route('iph-gabungan.export') }}"
+           class="flex items-center justify-center bg-purple-600 text-white py-2 px-4 rounded hover:bg-purple-700 transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v16h16V4H4zm4 8h8m-8 4h8" />
+            </svg>
+            Export Gabungan
+        </a>
+
+        <a href="{{ route('iph-gabungan.export-flat') }}"
+           class="flex items-center justify-center bg-yellow-600 text-white py-2 px-4 rounded hover:bg-yellow-700 transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v16h16V4H4zm4 8h8m-8 4h8" />
+            </svg>
+            Export Gabungan Flat
         </a>
     </div>
 
@@ -86,6 +101,5 @@
         <p class="text-sm">Monitoring fluktuasi harga secara efisien & akurat setiap minggu dan bulan.</p>
     </div>
 
-
-    </div>
+</div>
 @endsection
