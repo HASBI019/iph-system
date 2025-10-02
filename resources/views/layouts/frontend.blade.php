@@ -19,6 +19,16 @@
 
     <style>[x-cloak] { display: none !important; }</style>
     @stack('style')
+    @push('styles')
+<style>
+    .filter-bar {
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem; /* Rounded corners */
+        padding: 1rem;
+        background-color: #f8f9fa; /* Warna latar sedikit abu-abu */
+    }
+</style>
+@endpush
 </head>
 <body class="bg-gray-50 text-gray-800">
 
@@ -122,6 +132,7 @@
 <!-- KONTEN -->
 <main class="w-full px-6 md:px-12 xl:px-24 py-10">
     @yield('content')
+    @stack('scripts')
 </main>
 
 <!-- FOOTER -->
@@ -192,8 +203,6 @@
         </div>
     </div>
 </footer>
-
 @stack('script')
-
 </body>
 </html>

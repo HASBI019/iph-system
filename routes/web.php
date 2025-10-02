@@ -85,6 +85,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::get('/iph', [IphController::class, 'beranda'])->name('iph.beranda');
 Route::get('/grafik', [GrafikController::class, 'index'])->name('grafik');
+Route::get('/grafik/data', [GrafikController::class, 'getData']);
 Route::get('/admin/iph/export-gabungan', [ExportController::class, 'exportGabungan'])->name('iph-gabungan.export');
 Route::get('/admin/iph/export-gabungan-flat', [ExportController::class, 'exportGabunganFlat'])->name('iph-gabungan.export-flat');
 
